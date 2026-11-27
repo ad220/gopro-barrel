@@ -1,15 +1,20 @@
 import Toybox.System;
 import Toybox.Lang;
+import Helper.TimerPool;
 
 using Toybox.BluetoothLowEnergy as Ble;
-using ErrorManager as EM;
-using GattProfileManager as GPM;
+using GoPro.Communication.GattProfileManager as GPM;
+using GoPro.ErrorManager as EM;
 
 
-(:ble)
+module GoPro {
+
+module Communication {
+
+(:bluetooth)
 class GattRequestQueue {
 
-    static const ALREADY_FAIL_CNTR_FLAG = 1 << 16; 
+    static const ALREADY_FAIL_CNTR_FLAG = 1 << 16;
 
     enum RequestType {
         REGISTER_NOTIFICATION,
@@ -23,17 +28,19 @@ class GattRequestQueue {
         REQ_TIMER,
     }
 
-    typedef GattRequest as [RequestType, GPM.GoProUuid, ByteArray, TimerCallback?];
+    typedef GattRequest as [RequestType, GPM.GoProUuid, ByteArray, TimerPool.Callback?];
 
 
     private var device          as Ble.Device;
+    private var timer           as TimerPool.Controller;
     protected var queue         as Array<GattRequest>;
     protected var isProcessing  as Boolean;
     protected var failCounter   as Number;
 
 
-    public function initialize(device as Ble.Device) {
+    public function initialize(device as Ble.Device, timer as TimerPool.Controller) {
         self.device = device;
+        self.timer = timer;
         self.queue = [];
         self.isProcessing = false;
         self.failCounter = 0;
@@ -53,7 +60,7 @@ class GattRequestQueue {
     private function sendRequest() as Void {
         isProcessing = true;
         var req = queue[0];
-        req[REQ_TIMER] = getApp().timerController.start(method(:onRequestTimeout), 5, false);
+        req[REQ_TIMER] = timer.start(method(:onRequestTimeout), 5, false);
 
         var uuid = req[REQ_UUID];
         var service = device.getService(GPM.getServiceUuid(uuid));
@@ -80,9 +87,9 @@ class GattRequestQueue {
             try {
                 characteristic.requestWrite(data, {:writeType => Ble.WRITE_TYPE_DEFAULT});
             }
-            catch (ex)  { onRequestFail(EM.SUB_BLE_WRITE | 0x01); }
+            catch (ex)  { onRequestFail(EM.SUB_BLE_WRITE | 0x00); }
         }
-        
+
         // System.println("[DEBUG]     Write data " + req[REQ_DATA] + " to char " + req[REQ_UUID]);
     }
 
@@ -97,7 +104,7 @@ class GattRequestQueue {
         }
     }
 
-    
+
     public function onRequestProcessed(type as RequestType, uuid as Ble.Uuid, status as Ble.Status) as Void {
         if (queue.size() < 1) {
             EM.raise(EM.ERR_COMM, EM.SUB_BLE_NULLQ | 0x04, :WarningErr);
@@ -105,12 +112,12 @@ class GattRequestQueue {
             return;
         }
         var request = queue[0];
-        
+
         if (status != Ble.STATUS_SUCCESS) {
             onRequestFail(EM.SUB_BLE_STATUS | 0x03);
             return;
         }
-        
+
         var timer = request[REQ_TIMER];
         if (
             type != GattRequestQueue.REGISTER_NOTIFICATION and
@@ -120,7 +127,7 @@ class GattRequestQueue {
             onRequestFail(EM.SUB_BLE_NULLQ | 0x05);
             return;
         }
-        
+
         timer.stop();
         nextRequest();
     }
@@ -129,7 +136,7 @@ class GattRequestQueue {
     public function onRequestTimeout() as Void {
         if (failCounter & ALREADY_FAIL_CNTR_FLAG) {
             failCounter ^= ALREADY_FAIL_CNTR_FLAG;
-        } else { 
+        } else {
             onRequestFail(EM.SUB_BLE_TO);
         }
 
@@ -172,3 +179,7 @@ class GattRequestQueue {
         WRITE_CHARACTERISTIC,
     }
 }
+
+} // end of module Communication
+
+} // end of module GoPro

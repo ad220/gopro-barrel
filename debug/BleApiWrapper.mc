@@ -1,9 +1,15 @@
 import Toybox.Lang;
 
 using Toybox.BluetoothLowEnergy as Ble;
-using BleApiWrapper as BleAPI;
+using GoPro.Bluetooth.BleApiWrapper as BleAPI;
 
-(:ble :debug)
+
+module GoPro {
+
+(:bluetooth)
+module Bluetooth {
+
+(:bluetooth :debug)
 module BleApiWrapper {
     
     const DUMMY_UUID = "0000A6FE-0000-1000-8000-00805F9B34FB";
@@ -338,3 +344,7 @@ module BleApiWrapper {
     }
 
 }
+
+} // end of module Bluetooth
+
+} // end of module GoPro

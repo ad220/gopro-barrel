@@ -2,8 +2,11 @@ import Toybox.Lang;
 
 using Toybox.BluetoothLowEnergy as Ble;
 
+module GoPro {
 
-(:ble :release)
+module Communication {
+
+(:bluetooth :release_off)
 module BleApiWrapper {
 
     typedef GattProfile as {
@@ -40,3 +43,7 @@ module BleApiWrapper {
         Ble.unpairDevice(device);
     }    
 }
+
+} // end of module Communication
+
+} // end of module GoPro

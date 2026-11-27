@@ -1,35 +1,37 @@
 import Toybox.Lang;
+import Helper.TimerPool;
 
 using Toybox.BluetoothLowEnergy as Ble;
-using ErrorManager as EM;
-using GattProfileManager as GPM;
+using GoPro.Communication.GattProfileManager as GPM;
+using GoPro.ErrorManager as EM;
 
-class CameraDelegate {
+module GoPro {
+
+module Communication {
+
+class CommDelegate {
+    (:initialized) protected var gopro as WeakReference<Camera>;
+    (:initialized) protected var goproDlgt as CameraDelegate;
 
     protected var connected as Boolean;
     protected var goproId as Number?;
-    private var pairingTimer as TimerCallback?;
+    protected var timerCtrl as TimerPool.Controller;
     private var needsSetup as Boolean;
+    private var pairingTimer as TimerPool.Callback?;
 
-    public function initialize() {
+    public function initialize(timerCtrl as TimerPool.Controller) {
         connected = false;
         needsSetup = false;
+        self.timerCtrl = timerCtrl;
     }
 
     public function setNeedsSetup(value as Boolean) as Void {
         needsSetup = value;
     }
 
-    public function connect(device as Ble.ScanResult?) as Void {
-        var app = getApp();
-        pairingTimer = app.timerController.start(method(:onPairingTimeout), 50, false);
-
-        var pushMethod = app.viewController.method(app.fromGlance ? :switchTo : :push);
-        pushMethod.invoke(
-            new NotifView(Rez.Strings.Connecting, NotifView.NOTIF_INFO),
-            app.fromGlance ? null : new NotifDelegate(50), 
-            WatchUi.SLIDE_DOWN
-        );
+    public function connect(device as Ble.ScanResult?, dlgt as CameraDelegate) as Void {
+        pairingTimer = timerCtrl.start(method(:onPairingTimeout), 10000, false);
+        goproDlgt = dlgt;
 
         // Specific behavior must be implemented by subclasses
     }
@@ -54,36 +56,42 @@ class CameraDelegate {
             goproId = 0;
             EM.raise(EM.ERR_NULL, 9, :WarningErr);
         }
-        var app = getApp();
-        app.gopro = new GoProCamera(self, goproId as Number);
+
+        var cam = new Camera(self, goproId as Number);
+        self.gopro = cam.weak();
 
         if (needsSetup) {
             needsSetup = false;
             send(
                 GattRequestQueue.WRITE_CHARACTERISTIC,
                 GPM.UUID_NETWORK_CHAR,
-                GoProDecoder.PAIRING_FINISH
+                Decoder.PAIRING_FINISH
             );
         }
 
-        var pushView = app.viewController.method(app.fromGlance ? :switchTo : :push);
-        pushView.invoke(new RemoteView(), new RemoteDelegate(), WatchUi.SLIDE_LEFT);
+        goproDlgt.onConnect(cam);
+
+        // TODO(grc)
+        // var pushView = app.viewController.method(app.fromGlance ? :switchTo : :push);
+        // pushView.invoke(new RemoteView(), new RemoteDelegate(), WatchUi.SLIDE_LEFT);
         
-        app.gopro.registerSettings();
+        // app.gopro.registerSettings();
     }
 
     public function disconnect() as Void {
         if (connected) {
             connected = false;
             
-            var app = getApp();
-            if (app.gopro instanceof GoProCamera) {
-                app.gopro.stopProgressTimer();
-            }
-            
+            // if (gopro.stillAlive()) {
+            //     gopro.get().stopProgressTimer();
+            // }
+
+            goproDlgt.onDisconnect();
+
+            // TODO(grc)
             // Will trigger System.exit if started fromGlance, always call in last.
-            app.viewController.returnHome(Rez.Strings.Disconnected, NotifView.NOTIF_INFO);
-            app.gopro = Helper.createNullObject() as GoProCamera;
+            // app.viewController.returnHome(Rez.Strings.Disconnected, NotifView.NOTIF_INFO);
+            // app.gopro = Helper.createNullObject() as Camera;
         }
     }
 
@@ -100,7 +108,9 @@ class CameraDelegate {
             needsSetup = false;
 
             if (goproId == null) { goproId = 0; }
-            EM.raise(EM.ERR_COMM + goproId << 24, errCode, :ConnectErr);
+
+            goproDlgt.onPairingFailed();
+            EM.raise(EM.ERR_COMM + goproId as Number << 24, errCode, :ConnectErr);
         } else {
             EM.raise(EM.ERR_COMM, EM.SUB_BLE_CONN | 0x0F, :WarningErr);
         }
@@ -116,6 +126,16 @@ class CameraDelegate {
 
     (:inline)
     protected function onMessage(charId as GPM.GoProUuid, msg as ByteArray) as Void {
-        getApp().gopro.getDecoder().decodeMessage(charId, msg);
+        // var cam = gopro.get();
+        // if (cam == null) { EM.raise(EM.ERR_NULL, 3, :CriticalErr); return; }
+        // cam.getDecoder().decodeMessage(charId, msg, cam);
+    }
+
+    public function getTimer() as TimerPool.Controller {
+        return timerCtrl;
     }
 }
+
+} // end of module Communication
+
+} // end of module GoPro

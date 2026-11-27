@@ -2,8 +2,12 @@ import Toybox.Lang;
 import Toybox.System;
 
 using Toybox.BluetoothLowEnergy as Ble;
-using BleApiWrapper as BleAPI;
-using ErrorManager as EM;
+using GoPro.Communication.BleApiWrapper as BleAPI;
+using GoPro.ErrorManager as EM;
+
+module GoPro {
+
+module Communication {
 
 module GattProfileManager {
 
@@ -23,20 +27,20 @@ module GattProfileManager {
         UUID_NETWORK_RESPONSE_CHAR,
         UUID_MANAGE_MAX,
     }
-    
-    (:ble)
+
+    (:bluetooth)
     function getUuid(gpxx as Number) as Ble.Uuid {
         return Ble.stringToUuid("B5F9" + gpxx.format("%04d") + "-AA8D-11E3-9046-0002A5D5C51B");
     }
 
-    (:ble)
+    (:bluetooth)
     function getServiceUuid(gpxx as GoProUuid) as Ble.Uuid {
         return gpxx < UUID_MANAGE_SERVICE
             ? Ble.stringToUuid(GOPRO_CONTROL_SERVICE)
             : getUuid(UUID_MANAGE_SERVICE);
     }
 
-    (:ble)
+    (:bluetooth)
     function registerProfile(charMin as GoProUuid, charMax as GoProUuid) as Void {
         var profile = {
             :uuid => getServiceUuid(charMin)
@@ -50,7 +54,7 @@ module GattProfileManager {
             charMin++;
         }
         profile.put(:characteristics, chars);
-        
+
         try {
             BleAPI.registerProfile(profile);
         } catch (ex) {
@@ -59,3 +63,7 @@ module GattProfileManager {
         }
     }
 }
+
+} // end of module Communication
+
+} // end of module GoPro

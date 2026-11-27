@@ -1,6 +1,4 @@
-<strings>
-    <string id="AppName">Télécommande GoPro</string>
-    
+<strings>  
     <!-- Glance -->
     <string id="GlanceTitle" scope="glance">Télécom. GoPro</string>
     <string id="GlanceConnect" scope="glance">Connex. </string>
@@ -75,18 +73,18 @@
 
     <!-- Fréquences d'image -->
     <!-- $$$ Small Tiny-->
-    <string id="_FPS"> ips</string>
+    <string id="FPS"> ips</string>
 
     <!-- Objectifs -->
     <!-- $$$ Small Tiny -->
-    <string id="_WIDE">Large</string>
-    <string id="_MEDIUM">Moyen</string>
-    <string id="_LINEAR">Linéaire</string>
-    <string id="_LINEARLOCK">Linéaire + VH</string>
-    <string id="_LINEARLEVEL">Linear + NH</string>
-    <string id="_NARROW">Étroit</string>
-    <string id="_ULTRAWIDE">Ultra Large</string>
-    <string id="_ULTRALINEAR">Ultra Linéaire</string>
+    <string id="Wide">Large</string>
+    <string id="Medium">Moyen</string>
+    <string id="Linear">Linéaire</string>
+    <string id="LinearLock">Linéaire + VH</string>
+    <string id="LinearLevel">Linear + NH</string>
+    <string id="Narrow">Étroit</string>
+    <string id="UltraWide">Ultra Large</string>
+    <string id="UltraLinear">Ultra Linéaire</string>
 
     <!-- LED -->
     <!-- $$$ Small -->

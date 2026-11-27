@@ -1,34 +1,34 @@
 import Toybox.System;
 import Toybox.Lang;
+import Helper.TimerPool;
 
 using Toybox.BluetoothLowEnergy as Ble;
-using BleApiWrapper as BleAPI;
-using ErrorManager as EM;
-using GattProfileManager as GPM;
+using GoPro.Communication.BleApiWrapper as BleAPI;
+using GoPro.Communication.GattProfileManager as GPM;
+using GoPro.ErrorManager as EM;
 
-(:ble)
-class BluetoothDelegate extends CameraDelegate {
+module GoPro {
 
-    private var scanMenuDelegate as ScanMenuDelegate?;
+module Communication {
+
+(:bluetooth)
+class BluetoothDelegate extends CommDelegate {
 
     protected var requestQueue as GattRequestQueue?;
 
     protected var camera as Ble.Device?;
-    protected var keepAliveTimer as TimerCallback?;
+    protected var keepAliveTimer as TimerPool.Callback?;
 
-    public function initialize() {
-        CameraDelegate.initialize();
+    public function initialize(timerCtrl as TimerPool.Controller) {
+        CommDelegate.initialize(timerCtrl);
 
         BleAPI.setDelegate(new BleApiCallbacks(self));
     }
 
-    public function setScanMenuDelegate(menu as ScanMenuDelegate?) as Void {
-        scanMenuDelegate = menu;
-    }
 
     public function onScanStateChange(scanState as Ble.ScanState, status as Ble.Status) as Void {
         if (status == Ble.STATUS_SUCCESS) {
-            if (scanMenuDelegate != null) { scanMenuDelegate.toggleScan(scanState); }
+            // if (scanMenuDelegate != null) { scanMenuDelegate.setScanState(scanState); }
         }
         else {
             EM.raise(EM.ERR_COMM, EM.SUB_BLE_STATUS | 0x00, :WarningErr);
@@ -36,7 +36,9 @@ class BluetoothDelegate extends CameraDelegate {
     }
 
     public function onScanResults(scanResults as Ble.Iterator) as Void {
-        if (scanMenuDelegate!=null) {
+        // TODO(barrel): complete with camDelegate
+
+        // if (scanMenuDelegate!=null) {
             var scanResultsArray = [];
             // filter results with GoPro 0xFEA6 UUID
             for (var device = scanResults.next() as Ble.ScanResult; device!=null; device = scanResults.next()) {
@@ -50,21 +52,21 @@ class BluetoothDelegate extends CameraDelegate {
                     }
                 }
             }
-            scanMenuDelegate.onScanResults(scanResultsArray);
-        }
+            // scanMenuDelegate.onScanResults(scanResultsArray);
+        // }
         // else {
         //     System.println("[WARNING]   Scan menu is null");
         // }
     }
 
-    public function connect(device as Ble.ScanResult?) as Void {
+    public function connect(device as Ble.ScanResult?, dlgt as CameraDelegate) as Void {
         if (device == null) { 
             EM.raise(EM.ERR_NULL, 0, :CriticalErr);
             return;
         }
 
-        goproId = GoProDecoder.getGoProId(device);
-        CameraDelegate.connect(device);
+        goproId = Decoder.getGoProId(device);
+        CommDelegate.connect(device, dlgt);
 
         try {
             camera = BleAPI.pairDevice(device);
@@ -76,7 +78,7 @@ class BluetoothDelegate extends CameraDelegate {
     public function onPairingFailed(errCode as Number) as Void {
         if (!connected) {
             // System.println("[DEBUG]     Bluetooth pairing failed");
-            CameraDelegate.onPairingFailed(errCode);
+            CommDelegate.onPairingFailed(errCode);
 
             if (camera != null) {
                 try { BleAPI.unpairDevice(camera); }
@@ -132,25 +134,25 @@ class BluetoothDelegate extends CameraDelegate {
             onPairingFailed(EM.SUB_BLE_BADSCD | 0x00);
             return;
         }
-        requestQueue = new GattRequestQueue(device);
+        requestQueue = new GattRequestQueue(device, timerCtrl);
 
-        CameraDelegate.onConnect(device);
+        CommDelegate.onConnect(device);
 
         // keep alive loop with 5s period
         if (keepAliveTimer != null) { keepAliveTimer.stop(); }
-        keepAliveTimer = getApp().timerController.start(method(:keepAlive), 25, true);
+        keepAliveTimer = timerCtrl.start(method(:keepAlive), 5000, true);
     }
 
     public function keepAlive() as Void {
         // send keep alive packet which takes the form of setting LED to 0x42 (gets rejected by camera)
-        var data = getApp().gopro.getDecoder().encodeSettings(GoProSettings.LED, 0x42);
-        send(GattRequestQueue.WRITE_CHARACTERISTIC, GattProfileManager.UUID_SETTINGS_CHAR, data);
+        // var data = gopro.get().getDecoder().encodeSettings(LED, 0x42);
+        // send(GattRequestQueue.WRITE_CHARACTERISTIC, GattProfileManager.UUID_SETTINGS_CHAR, data);
     }
 
     public function disconnect() as Void {
         // close connection
         if (connected) {
-            getApp().timerController.stop(keepAliveTimer);
+            timerCtrl.stop(keepAliveTimer);
             keepAliveTimer = null;
 
             if (requestQueue != null) {
@@ -169,7 +171,7 @@ class BluetoothDelegate extends CameraDelegate {
             }
 
             // Will trigger System.exit if started fromGlance, always call in last.
-            CameraDelegate.disconnect();
+            CommDelegate.disconnect();
         }
     }
 
@@ -188,6 +190,7 @@ class BluetoothDelegate extends CameraDelegate {
     public function onCharacteristicChanged(characteristic as Ble.Characteristic, value as ByteArray) as Void {
         var charId = characteristic.getUuid().toString().substring(4,8);
         if (charId == null) { EM.raise(EM.ERR_NULL, 10, :WarningErr); return; }
+
         onMessage(charId.toNumber() as GPM.GoProUuid, value);
     }
 
@@ -211,3 +214,7 @@ class BluetoothDelegate extends CameraDelegate {
         requestQueue.onRequestProcessed(GattRequestQueue.REGISTER_NOTIFICATION, descriptor.getUuid(), status);
     }
 }
+
+} // end of module Communication
+
+} // end of module GoPro

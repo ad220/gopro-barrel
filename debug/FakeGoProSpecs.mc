@@ -34,88 +34,88 @@ module FakeGoProSpecs {
 
         const availableSettingsMap = {
             26  => {
-                GoProSettings.WIDE        => [8,9]b,
+                Settings.WIDE        => [8,9]b,
             },
             27  => {
-                GoProSettings.WIDE        => [8,9,10]b,
-                GoProSettings.LINEAR      => [8,9,10]b,
-                GoProSettings.LINEARLOCK  => [8,9,10]b,
+                Settings.WIDE        => [8,9,10]b,
+                Settings.LINEAR      => [8,9,10]b,
+                Settings.LINEARLOCK  => [8,9,10]b,
             },
             100 => {
-                GoProSettings.HYPERVIEW   => [8,9,10]b,
-                GoProSettings.SUPERVIEW   => [5,6,8,9,10]b,
-                GoProSettings.WIDE        => [5,6,8,9,10]b,
-                GoProSettings.LINEAR      => [5,6,8,9,10]b,
-                GoProSettings.LINEARLOCK  => [8,9,10]b,
-                GoProSettings.LINEARLEVEL => [5,6]b,
+                Settings.HYPERVIEW   => [8,9,10]b,
+                Settings.SUPERVIEW   => [5,6,8,9,10]b,
+                Settings.WIDE        => [5,6,8,9,10]b,
+                Settings.LINEAR      => [5,6,8,9,10]b,
+                Settings.LINEARLOCK  => [8,9,10]b,
+                Settings.LINEARLEVEL => [5,6]b,
             },
             28  => {
-                GoProSettings.WIDE        => [5,6,8,9]b,
+                Settings.WIDE        => [5,6,8,9]b,
             },
             18  => {
-                GoProSettings.WIDE        => [5,6,8,9,10]b,
-                GoProSettings.LINEAR      => [5,6,8,9,10]b,
-                GoProSettings.LINEARLOCK  => [5,6,8,9,10]b,
+                Settings.WIDE        => [5,6,8,9,10]b,
+                Settings.LINEAR      => [5,6,8,9,10]b,
+                Settings.LINEARLOCK  => [5,6,8,9,10]b,
             },
             1   => {
-                GoProSettings.HYPERVIEW   => [5,6]b,
-                GoProSettings.SUPERVIEW   => [1,2,5,6,8,9,10]b,
-                GoProSettings.WIDE        => [8,1,10,9,5,2,6]b,
-                GoProSettings.LINEAR      => [1,2,5,6,8,9,10]b,
-                GoProSettings.LINEARLOCK  => [5,6,8,9,10]b,
-                GoProSettings.LINEARLEVEL => [1,2]b,
+                Settings.HYPERVIEW   => [5,6]b,
+                Settings.SUPERVIEW   => [1,2,5,6,8,9,10]b,
+                Settings.WIDE        => [8,1,10,9,5,2,6]b,
+                Settings.LINEAR      => [1,2,5,6,8,9,10]b,
+                Settings.LINEARLOCK  => [5,6,8,9,10]b,
+                Settings.LINEARLEVEL => [1,2]b,
             },
             6   => {
-                GoProSettings.WIDE        => [1,2,5,6]b,
-                GoProSettings.LINEAR      => [1,2,5,6]b,
-                GoProSettings.LINEARLOCK  => [1,2,5,6]b,
+                Settings.WIDE        => [1,2,5,6]b,
+                Settings.LINEAR      => [1,2,5,6]b,
+                Settings.LINEARLOCK  => [1,2,5,6]b,
             },
             4   => {
-                GoProSettings.SUPERVIEW   => [1,2,5,6]b,
-                GoProSettings.WIDE        => [0,1,2,5,6,13]b,
-                GoProSettings.LINEAR      => [0,1,2,5,6,13]b,
-                GoProSettings.LINEARLOCK  => [1,2,5,6]b,
-                GoProSettings.LINEARLEVEL => [0,13]b,
+                Settings.SUPERVIEW   => [1,2,5,6]b,
+                Settings.WIDE        => [0,1,2,5,6,13]b,
+                Settings.LINEAR      => [0,1,2,5,6,13]b,
+                Settings.LINEARLOCK  => [1,2,5,6]b,
+                Settings.LINEARLEVEL => [0,13]b,
             },
             9   => {
-                GoProSettings.SUPERVIEW   => [1,2,5,6,8,9,10]b,
-                GoProSettings.WIDE        => [0,1,2,5,6,8,9,10,13]b,
-                GoProSettings.LINEAR      => [0,1,2,5,6,8,9,10,13]b,
-                GoProSettings.LINEARLOCK  => [1,2,5,6,8,9,10]b,
-                GoProSettings.LINEARLEVEL => [0,13]b,
+                Settings.SUPERVIEW   => [1,2,5,6,8,9,10]b,
+                Settings.WIDE        => [0,1,2,5,6,8,9,10,13]b,
+                Settings.LINEAR      => [0,1,2,5,6,8,9,10,13]b,
+                Settings.LINEARLOCK  => [1,2,5,6,8,9,10]b,
+                Settings.LINEARLEVEL => [0,13]b,
             },
             // 36  => {
-            //     GoProSettings.WIDE        => [8,9]b,
+            //     Settings.WIDE        => [8,9]b,
             // },
             // 37  => {
-            //     GoProSettings.WIDE        => [8,9]b,
+            //     Settings.WIDE        => [8,9]b,
             // },
             // 39  => {
-            //     GoProSettings.WIDE        => [8,9]b,
+            //     Settings.WIDE        => [8,9]b,
             // },
             // 109 => {
-            //     GoProSettings.WIDE        => [8,9]b,
+            //     Settings.WIDE        => [8,9]b,
             // },
         } as SpecsMap;
 
         const availableFlicker = [
-            GoProSettings.HZ50,
-            GoProSettings.HZ60
+            Settings.HZ50,
+            Settings.HZ60
         ]b;
 
         const availableLed = [
-            GoProSettings.LED_ON,
-            GoProSettings.LED_OFF,
-            // GoProSettings.LED_ALL_ON,
-            // GoProSettings.LED_ALL_OFF,
-            // GoProSettings.LED_BACK_ONLY,
+            Settings.LED_ON,
+            Settings.LED_OFF,
+            // Settings.LED_ALL_ON,
+            // Settings.LED_ALL_OFF,
+            // Settings.LED_BACK_ONLY,
         ]b;
 
         const availableHypersmooth = [
-            GoProSettings.HS_OFF,
-            GoProSettings.HS_LOW,
-            GoProSettings.HS_BOOST,
-            GoProSettings.HS_AUTO_BOOST,
+            Settings.HS_OFF,
+            Settings.HS_LOW,
+            Settings.HS_BOOST,
+            Settings.HS_AUTO_BOOST,
         ]b;
 
         const availableGps = []b;
@@ -125,8 +125,8 @@ module FakeGoProSpecs {
 
         const availableProtune = [0, 1]b;
         const availableWhiteBl = [0,2,3,4,5,7,8,9,10,11,12]b;
-        const availableColor = [GoProSettings.COLOR_VIBRANT, GoProSettings.COLOR_NATURAL, GoProSettings.COLOR_FLAT]b;
-        const availableSharpness = [GoProSettings.SHARP_HIGH, GoProSettings.SHARP_MEDIUM, GoProSettings.SHARP_LOW]b;
+        const availableColor = [Settings.COLOR_VIBRANT, Settings.COLOR_NATURAL, Settings.COLOR_FLAT]b;
+        const availableSharpness = [Settings.SHARP_HIGH, Settings.SHARP_MEDIUM, Settings.SHARP_LOW]b;
         const availableEvComp = [0,1,2,3,4,5,6,7,8]b;
         const availableIsoMax = [0,1,2,3,4,7,8,9]b;
         const availableIsoMin = [0,1,2,3,4,7,8,9]b;
@@ -149,75 +149,75 @@ module FakeGoProSpecs {
 
         const availableSettingsMap = {
             40  => {
-                GoProSettings.WIDE        => [8,9,10]b,
-                GoProSettings.LINEAR      => [8,9,10]b,
-                GoProSettings.LINEARLOCK  => [8,9,10]b,
+                Settings.WIDE        => [8,9,10]b,
+                Settings.LINEAR      => [8,9,10]b,
+                Settings.LINEARLOCK  => [8,9,10]b,
             },
             31  => {
-                GoProSettings.SUPERVIEW   => [5,6,8,9,10]b,
-                GoProSettings.WIDE        => [5,6,8,9,10]b,
-                GoProSettings.LINEAR      => [8,9,10]b,
-                GoProSettings.LINEARLOCK  => [8,9,10]b,
+                Settings.SUPERVIEW   => [5,6,8,9,10]b,
+                Settings.WIDE        => [5,6,8,9,10]b,
+                Settings.LINEAR      => [8,9,10]b,
+                Settings.LINEARLOCK  => [8,9,10]b,
             },
             109 => {
-                GoProSettings.WIDE        => [8,9]b,
-                GoProSettings.LINEAR      => [8,9]b,
+                Settings.WIDE        => [8,9]b,
+                Settings.LINEAR      => [8,9]b,
             },
             112 => {
-                GoProSettings.WIDE        => [1,2,5,6,8,9,10]b,
-                GoProSettings.LINEAR      => [1,2,5,6,8,9,10]b,
-                GoProSettings.LINEARLOCK  => [1,2,5,6,8,9,10]b,
+                Settings.WIDE        => [1,2,5,6,8,9,10]b,
+                Settings.LINEAR      => [1,2,5,6,8,9,10]b,
+                Settings.LINEARLOCK  => [1,2,5,6,8,9,10]b,
             },
             1   => {
-                GoProSettings.SUPERVIEW   => [1,2,5,6,8,9,10]b,
-                GoProSettings.WIDE        => [0,13,1,2,5,6,8,9,10]b,
-                GoProSettings.LINEAR      => [0,13,1,2,5,6,8,9,10]b,
-                GoProSettings.LINEARLOCK  => [1,2,5,6,8,9,10]b,
+                Settings.SUPERVIEW   => [1,2,5,6,8,9,10]b,
+                Settings.WIDE        => [0,13,1,2,5,6,8,9,10]b,
+                Settings.LINEAR      => [0,13,1,2,5,6,8,9,10]b,
+                Settings.LINEARLOCK  => [1,2,5,6,8,9,10]b,
             },
             110 => {
-                GoProSettings.WIDE        => [5,6,8,9,10]b,
-                GoProSettings.LINEAR      => [5,6,8,9,10]b,
+                Settings.WIDE        => [5,6,8,9,10]b,
+                Settings.LINEAR      => [5,6,8,9,10]b,
             },
             44  => {
-                GoProSettings.WIDE        => [18,15,0,13,1,2,5,6,8,9,10]b,
-                GoProSettings.LINEAR      => [18,15,0,13,1,2,5,6,8,9,10]b,
-                GoProSettings.LINEARLOCK  => [18,15,0,13,1,2,5,6,8,9,10]b,
+                Settings.WIDE        => [18,15,0,13,1,2,5,6,8,9,10]b,
+                Settings.LINEAR      => [18,15,0,13,1,2,5,6,8,9,10]b,
+                Settings.LINEARLOCK  => [18,15,0,13,1,2,5,6,8,9,10]b,
             },
             9   => {
-                GoProSettings.SUPERVIEW   => [18,15,0,13,1,2,5,6,8,9,10]b,
-                GoProSettings.WIDE        => [18,15,0,13,1,2,5,6,8,9,10]b,
-                GoProSettings.LINEAR      => [18,15,0,13,1,2,5,6,8,9,10]b,
-                GoProSettings.LINEARLOCK  => [18,15,0,13,1,2,5,6,8,9,10]b,
+                Settings.SUPERVIEW   => [18,15,0,13,1,2,5,6,8,9,10]b,
+                Settings.WIDE        => [18,15,0,13,1,2,5,6,8,9,10]b,
+                Settings.LINEAR      => [18,15,0,13,1,2,5,6,8,9,10]b,
+                Settings.LINEARLOCK  => [18,15,0,13,1,2,5,6,8,9,10]b,
             },
         } as SpecsMap;
 
         const availableFlicker = [
-            GoProSettings.NTSC,
-            GoProSettings.PAL,
+            Settings.NTSC,
+            Settings.PAL,
         ]b;
 
         const availableLed = [
-            GoProSettings.LED_ALL_ON,
-            GoProSettings.LED_BACK_ONLY,
+            Settings.LED_ALL_ON,
+            Settings.LED_BACK_ONLY,
         ]b;
 
         const availableHypersmooth = [
-            GoProSettings.HS_OFF,
-            GoProSettings.HS_LOW,
-            GoProSettings.HS_AUTO_BOOST,
+            Settings.HS_OFF,
+            Settings.HS_LOW,
+            Settings.HS_AUTO_BOOST,
         ]b;
 
         const availableBeeps = [0, 70, 100]b;
         const availableGps = [0, 1]b;
         const availablePhotoLens = [
-            GoProSettings.WIDE_FULL,
-            GoProSettings.LINEAR_FULL,
+            Settings.WIDE_FULL,
+            Settings.LINEAR_FULL,
         ]b;
 
         const availableProtune = [0, 1]b;
         const availableWhiteBl = [0,2,3,4,5,7,8,9,10,11,12]b;
-        const availableColor = [GoProSettings.COLOR_VIBRANT, GoProSettings.COLOR_NATURAL, GoProSettings.COLOR_FLAT]b;
-        const availableSharpness = [GoProSettings.SHARP_HIGH, GoProSettings.SHARP_MEDIUM, GoProSettings.SHARP_LOW]b;
+        const availableColor = [Settings.COLOR_VIBRANT, Settings.COLOR_NATURAL, Settings.COLOR_FLAT]b;
+        const availableSharpness = [Settings.SHARP_HIGH, Settings.SHARP_MEDIUM, Settings.SHARP_LOW]b;
         const availableEvComp = [0,1,2,3,4,5,6,7,8]b;
         const availableIsoMax = [0,1,2,3,4,7,8,9]b;
         const availableIsoMin = [0,1,2,3,4,7,8,9]b;
@@ -228,65 +228,65 @@ module FakeGoProSpecs {
 
         const availableSettingsMap = {
             1   => {
-                GoProSettings.WIDE        => [8,9]b,
+                Settings.WIDE        => [8,9]b,
             },
             4   => {
-                GoProSettings.WIDE        => [8,9,10]b,
-                GoProSettings.MEDIUM      => [7,8,9,10]b,
-                GoProSettings.LINEAR      => [8,9,10]b,
+                Settings.WIDE        => [8,9,10]b,
+                Settings.MEDIUM      => [7,8,9,10]b,
+                Settings.LINEAR      => [8,9,10]b,
             },
             5   => {
-                GoProSettings.SUPERVIEW   => [8,9,10]b,
+                Settings.SUPERVIEW   => [8,9,10]b,
             },
             6   => {
-                GoProSettings.WIDE        => [8,9]b,
+                Settings.WIDE        => [8,9]b,
             },
             7   => {
-                GoProSettings.WIDE        => [5,6,7,8,9,10]b,
+                Settings.WIDE        => [5,6,7,8,9,10]b,
             },
             8   => {
-                GoProSettings.SUPERVIEW   => [5,6,8,9,10]b,
+                Settings.SUPERVIEW   => [5,6,8,9,10]b,
             },
             9   => {
-                GoProSettings.WIDE        => [3,5,6,8,9,10]b,
-                GoProSettings.MEDIUM      => [8,9,10]b,
-                GoProSettings.LINEAR      => [5,6,8,9,10]b,
-                GoProSettings.NARROW      => [8,9,10]b,
+                Settings.WIDE        => [3,5,6,8,9,10]b,
+                Settings.MEDIUM      => [8,9,10]b,
+                Settings.LINEAR      => [5,6,8,9,10]b,
+                Settings.NARROW      => [8,9,10]b,
             },
             10  => {
-                GoProSettings.WIDE        => [2,5,6,8,9]b,
+                Settings.WIDE        => [2,5,6,8,9]b,
             },
             11  => {
-                GoProSettings.SUPERVIEW   => [5,6,8,9]b,
+                Settings.SUPERVIEW   => [5,6,8,9]b,
             },
             12  => {
-                GoProSettings.WIDE        => [1,2,5,6,8,9]b,
-                GoProSettings.MEDIUM      => [5,6,8,9]b,
+                Settings.WIDE        => [1,2,5,6,8,9]b,
+                Settings.MEDIUM      => [5,6,8,9]b,
             },
         } as SpecsMap;
 
         const availableFlicker = [
-            GoProSettings.NTSC,
-            GoProSettings.PAL,
+            Settings.NTSC,
+            Settings.PAL,
         ]b;
 
         const availableLed = [
-            GoProSettings.LED_OFF,
-            GoProSettings.LED_FROFF,
-            GoProSettings.LED_ON,
+            Settings.LED_OFF,
+            Settings.LED_FROFF,
+            Settings.LED_ON,
         ]b;
 
         const availableHypersmooth = [
-            GoProSettings.HS_OFF,
-            GoProSettings.HS_LOW,
+            Settings.HS_OFF,
+            Settings.HS_LOW,
         ]b;
 
         const availableBeeps = [0, 1, 2]b;
         const availableGps = [0, 1]b;
         const availablePhotoLens = [
-            GoProSettings.WIDE_5MP,
-            GoProSettings.WIDE_7MP,
-            GoProSettings.MEDIUM_7MP,
+            Settings.WIDE_5MP,
+            Settings.WIDE_7MP,
+            Settings.MEDIUM_7MP,
         ]b;
 
         const availableProtune = []b;
@@ -310,7 +310,7 @@ module FakeGoProSpecs {
             },
             69  => {
                 72                        => [70,71]b,
-                GoProSettings.LINEAR      => [3,6,7]b,
+                Settings.LINEAR      => [3,6,7]b,
                 99                        => [12,46]b,
             },
             27  => {

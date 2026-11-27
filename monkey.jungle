@@ -1,4 +1,5 @@
 project.manifest = manifest.xml
 
-base.resourcePath = resources/common; resources/lang/en
-base.lang.fre = resources/lang/fre
+base.sourcePath = GoProBarrel.mc
+base.excludeAnnotations = timer_df; mobile
+base.resourcePath = resources/common; resources/barrel

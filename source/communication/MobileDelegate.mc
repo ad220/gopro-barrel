@@ -6,19 +6,23 @@ import Toybox.StringUtil;
 using Toybox.BluetoothLowEnergy as Ble;
 
 
+module GoPro {
+
+module Communication {
+
 (:mobile)
-class MobileDelegate extends CameraDelegate {
+class MobileDelegate extends CommDelegate {
 
     private var queue as Array<Object>;
     private var failCount = 0;
 
-    public function initialize() {
-        CameraDelegate.initialize();
+    public function initialize(timerCtrl as Helper.TimerPool.Controller) {
+        CommDelegate.initialize(timerCtrl);
         queue = [];
     }
 
-    public function connect(device as Ble.ScanResult?) as Void {
-        CameraDelegate.connect(device);
+    public function connect(device as Ble.ScanResult?, dlgt as CameraDelegate) as Void {
+        CommDelegate.connect(device, dlgt);
         Communications.registerForPhoneAppMessages(method(:onReceive) as Communications.PhoneMessageCallback);
         transmit(true);
     }
@@ -29,11 +33,11 @@ class MobileDelegate extends CameraDelegate {
         }
         queue = [];
         Communications.registerForPhoneAppMessages(null);
-        CameraDelegate.disconnect();
+        CommDelegate.disconnect();
     }
-    
+
     protected function onPairingFailed() as Void {
-        CameraDelegate.onPairingFailed(0);
+        CommDelegate.onPairingFailed(0);
         disconnect();
     }
 
@@ -47,7 +51,7 @@ class MobileDelegate extends CameraDelegate {
             }
             return;
         }
-        
+
         // System.println("[DEBUG]     Received from mobile: " + data);
         if (data instanceof Array) {
             var uuid = data[0];
@@ -88,7 +92,7 @@ class MobileDelegate extends CameraDelegate {
                     method(:processQueue)
                 )
             );
-        } 
+        }
     }
 
     public function onSent() as Void {
@@ -116,7 +120,7 @@ class MobileConnection extends Communications.ConnectionListener {
 
     public function onComplete() as Void {
         // System.println("[DEBUG]     Successfully sent message");
-        getApp().timerController.start(completeCallback, 1, false);
+        timerCtrl.start(completeCallback, 1, false);
     }
 
     public function onError() {
@@ -124,3 +128,7 @@ class MobileConnection extends Communications.ConnectionListener {
         errorCallback.invoke();
     }
 }
+
+} // end of module Communication
+
+} // end of module GoPro

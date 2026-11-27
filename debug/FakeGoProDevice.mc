@@ -2,15 +2,15 @@ import Toybox.Lang;
 import Toybox.System;
 
 using Toybox.BluetoothLowEnergy as Ble;
-using BleApiWrapper as BleAPI;
-using GattProfileManager as GPM;
+using GoPro.BleApiWrapper as BleAPI;
+using GoPro.GattProfileManager as GPM;
 
 (:debug :ble) class FakeGoProDevice {
 
-    typedef FakeGoProSettings as Dictionary<Number or GoProSettings.SettingId, Number or Number>;
+    typedef FakeSettings as Dictionary<Number or Settings.SettingId, Number or Number>;
     typedef FakeGoProStatuses as Dictionary<Number or GoProCamera.StatusId, Number>;
 
-    var settings as FakeGoProSettings;
+    var settings as FakeSettings;
     var statuses as FakeGoProStatuses;
     var specs as FakeGoProSpecs.ISpecs;
 
@@ -29,7 +29,7 @@ using GattProfileManager as GPM;
     var processingRequests as Boolean;
 
     public function initialize(
-            settings as FakeGoProSettings,
+            settings as FakeSettings,
             statuses as FakeGoProStatuses,
             specs as FakeGoProSpecs.ISpecs
         ) {
@@ -98,25 +98,25 @@ using GattProfileManager as GPM;
                 data = data.slice(2, null);
 
                 switch (queryId) {
-                    case GoProDecoder.GET_SETTING:
-                    case GoProDecoder.GET_SETTING_2B:
-                    case GoProDecoder.REGISTER_SETTING:
-                    case GoProDecoder.REGISTER_SETTING_2B:
-                    case GoProDecoder.UNREGISTER_SETTING:
-                    case GoProDecoder.UNREGISTER_SETTING_2B:
+                    case Decoder.GET_SETTING:
+                    case Decoder.GET_SETTING_2B:
+                    case Decoder.REGISTER_SETTING:
+                    case Decoder.REGISTER_SETTING_2B:
+                    case Decoder.UNREGISTER_SETTING:
+                    case Decoder.UNREGISTER_SETTING_2B:
                         decoder = method(:onReceiveSetting);
                         break;
-                    case GoProDecoder.GET_STATUS:
-                    case GoProDecoder.GET_STATUS_2B:
-                    case GoProDecoder.REGISTER_STATUS:
-                    case GoProDecoder.REGISTER_STATUS_2B:
-                    case GoProDecoder.UNREGISTER_STATUS:
-                    case GoProDecoder.UNREGISTER_STATUS_2B:
+                    case Decoder.GET_STATUS:
+                    case Decoder.GET_STATUS_2B:
+                    case Decoder.REGISTER_STATUS:
+                    case Decoder.REGISTER_STATUS_2B:
+                    case Decoder.UNREGISTER_STATUS:
+                    case Decoder.UNREGISTER_STATUS_2B:
                         decoder = method(:onReceiveStatus);
                         break;
-                    case GoProDecoder.GET_AVAILABLE:
-                    case GoProDecoder.REGISTER_AVAILABLE:
-                    case GoProDecoder.UNREGISTER_AVAILABLE:
+                    case Decoder.GET_AVAILABLE:
+                    case Decoder.REGISTER_AVAILABLE:
+                    case Decoder.UNREGISTER_AVAILABLE:
                         decoder = method(:onReceiveAvailable);
                         break;
                     default:
@@ -148,7 +148,7 @@ using GattProfileManager as GPM;
                             if (notifStatuses.indexOf(GoProCamera.ENCODING) != -1) {
                                 BleAPI.delegate.onCharacteristicChanged(
                                     gpQueryResponseChar as Ble.Characteristic,
-                                    [0x05, GoProDecoder.NOTIF_STATUS, 0x00, GoProCamera.ENCODING, 0x01, data[3]]b
+                                    [0x05, Decoder.NOTIF_STATUS, 0x00, GoProCamera.ENCODING, 0x01, data[3]]b
                                 );
                             }
                         } else {
@@ -157,7 +157,7 @@ using GattProfileManager as GPM;
                             if (notifStatuses.indexOf(GoProCamera.PHOTOS_TAKEN) != -1) {
                                 BleAPI.delegate.onCharacteristicChanged(
                                     gpQueryResponseChar as Ble.Characteristic,
-                                    [0x08, GoProDecoder.NOTIF_STATUS, 0x00, GoProCamera.PHOTOS_TAKEN, 0x04, 0, 0, pt >> 8, pt & 0xFF]b
+                                    [0x08, Decoder.NOTIF_STATUS, 0x00, GoProCamera.PHOTOS_TAKEN, 0x04, 0, 0, pt >> 8, pt & 0xFF]b
                                 );
                             }
                         }
@@ -178,18 +178,18 @@ using GattProfileManager as GPM;
                         if (notifStatuses.indexOf(modeId) != -1) {
                             responseSplitter(
                                 GPM.UUID_QUERY_RESPONSE_CHAR,
-                                [GoProDecoder.NOTIF_STATUS, 0x00, modeId, 1, data[3]]b
+                                [Decoder.NOTIF_STATUS, 0x00, modeId, 1, data[3]]b
                             );
                         }
                         break;
 
-                    case GoProCamera.LOAD_PGRP:
+                    case GoProCamera.CMD_LOAD_PGRP:
                         var grpId = GoProCamera.PRESET_GRP;
-                        statuses.put(grpId, data[3] << 8 + data[4]);
+                        statuses.put(grpId, data[5] << 8 + data[6]);
                         if (notifStatuses.indexOf(grpId) != -1) {
                             responseSplitter(
                                 GPM.UUID_QUERY_RESPONSE_CHAR,
-                                [GoProDecoder.NOTIF_STATUS, 0x00, grpId, 4, 0, 0, data[3], data[4]]b
+                                [Decoder.NOTIF_STATUS, 0x00, grpId, 4, data[3], data[4], data[5], data[6]]b
                             );
                         }
                         break;
@@ -201,7 +201,7 @@ using GattProfileManager as GPM;
 
             case GPM.UUID_SETTINGS_CHAR:
                 var minSettingChanged = 0xFF;
-                response = [GoProDecoder.NOTIF_SETTING, 0x00]b;
+                response = [Decoder.NOTIF_SETTING, 0x00]b;
                 for (var i=1; i<data.size(); i+=2+data[i+1]) {
                     var id = data[i];
 
@@ -210,10 +210,10 @@ using GattProfileManager as GPM;
                         id = data[i];
                     }
 
-                    var idx = GoProDecoder.OLD_SETTINGS.indexOf(id);
-                    if (idx != -1) { id = GoProDecoder.NEW_SETTINGS[idx]; }
-                    if (id == GoProSettings.BEEPS_OLD) { id = GoProSettings.BEEPS; }
-                    if (id == GoProSettings.LENS_MODE) { id = GoProSettings.CAM_MODE; }
+                    var idx = Decoder.OLD_SETTINGS.indexOf(id);
+                    if (idx != -1) { id = Decoder.NEW_SETTINGS[idx]; }
+                    if (id == Settings.BEEPS_OLD) { id = Settings.BEEPS; }
+                    if (id == Settings.LENS_MODE) { id = Settings.CAM_MODE; }
 
                     var value = data[i+2];
                     var available = availableValues(id);
@@ -223,9 +223,9 @@ using GattProfileManager as GPM;
                         if (notifSettings.indexOf(id) != -1) {
                             response.addAll([data[i], 0x01, value]);
                         }
-                        minSettingChanged = id == GoProSettings.RESOLUTION ? id : \
-                                            id == GoProSettings.LENS and minSettingChanged != GoProSettings.RESOLUTION ? id : \
-                                            id == GoProSettings.FRAMERATE and minSettingChanged==0xFF ? id : minSettingChanged;
+                        minSettingChanged = id == Settings.RESOLUTION ? id : \
+                                            id == Settings.LENS and minSettingChanged != Settings.RESOLUTION ? id : \
+                                            id == Settings.FRAMERATE and minSettingChanged==0xFF ? id : minSettingChanged;
                     }
                 }
                 responseSplitter(GPM.UUID_SETTINGS_RESPONSE_CHAR, [1, 0]b);
@@ -233,34 +233,34 @@ using GattProfileManager as GPM;
                     responseSplitter(GPM.UUID_QUERY_RESPONSE_CHAR, response);
                 }
 
-                response = [GoProDecoder.NOTIF_AVAILABLE, 0x00]b;
+                response = [Decoder.NOTIF_AVAILABLE, 0x00]b;
                 var iter;
                 var j;
-                var res = settings.get(GoProSettings.RESOLUTION) as Number; // could be null
-                var lens = settings.get(GoProSettings.LENS) as Number; // could be null
+                var res = settings.get(Settings.RESOLUTION) as Number; // could be null
+                var lens = settings.get(Settings.LENS) as Number; // could be null
                 switch (minSettingChanged) {
-                    case GoProSettings.RESOLUTION:
+                    case Settings.RESOLUTION:
                         iter = specs.availableSettingsMap.get(res);
                         if (iter == null) { throw new Exception(); }
 
                         iter = iter.keys();
                         if (iter.indexOf(lens) == -1) {
-                            settings.put(GoProSettings.LENS, iter[0]);
+                            settings.put(Settings.LENS, iter[0]);
                         }
-                        if (notifAvailable.indexOf(GoProSettings.LENS) != -1) {
+                        if (notifAvailable.indexOf(Settings.LENS) != -1) {
                             var lensId = specs.cameraId < GoProCamera.GP_MAX
-                                ? GoProSettings.FOV : GoProSettings.LENS;
+                                ? Settings.FOV : Settings.LENS;
 
                             for (j=0; j<iter.size(); j++) {
                                 response.addAll([lensId, 0x01, iter[j]]);
                             }
                         }
-                    case GoProSettings.LENS:
-                        if (notifAvailable.indexOf(GoProSettings.FRAMERATE) != -1) {
+                    case Settings.LENS:
+                        if (notifAvailable.indexOf(Settings.FRAMERATE) != -1) {
                             iter = specs.availableSettingsMap.get(res);
                             iter = iter!=null ? iter.get(lens) : null;
                             for (j=0; iter!=null and j<iter.size(); j++) {
-                                response.addAll([GoProSettings.FRAMERATE, 0x01, iter[j]]);
+                                response.addAll([Settings.FRAMERATE, 0x01, iter[j]]);
                             }
                         }
                         break;
@@ -309,10 +309,10 @@ using GattProfileManager as GPM;
     public function onReceiveSetting(id as Number, response as ByteArray, query as Number) as Void {
         var internalId = id;
 
-        var idx = GoProDecoder.OLD_SETTINGS.indexOf(id);
-        if (idx != -1) { internalId = GoProDecoder.NEW_SETTINGS[idx]; }
-        if (id == GoProSettings.BEEPS_OLD) { internalId = GoProSettings.BEEPS; }
-        if (id == GoProSettings.LENS_MODE) { internalId = GoProSettings.CAM_MODE; }
+        var idx = Decoder.OLD_SETTINGS.indexOf(id);
+        if (idx != -1) { internalId = Decoder.NEW_SETTINGS[idx]; }
+        if (id == Settings.BEEPS_OLD) { internalId = Settings.BEEPS; }
+        if (id == Settings.LENS_MODE) { internalId = Settings.CAM_MODE; }
 
         updateNotif(notifSettings, query, internalId);
         if (query >= 0x70) { return; }
@@ -357,8 +357,8 @@ using GattProfileManager as GPM;
     public function onReceiveAvailable(id as Number, response as ByteArray, query as Number) as Void {
         var internalId = id;
 
-        var idx = GoProDecoder.OLD_SETTINGS.indexOf(id);
-        if (idx != -1) { internalId = GoProDecoder.NEW_SETTINGS[idx]; }
+        var idx = Decoder.OLD_SETTINGS.indexOf(id);
+        if (idx != -1) { internalId = Decoder.NEW_SETTINGS[idx]; }
 
         updateNotif(notifAvailable, query, internalId);
         if (query >= 0x70) { return; }
@@ -373,55 +373,55 @@ using GattProfileManager as GPM;
     private function availableValues(internalId as Number) as ByteArray {
         var available = []b;
         switch (internalId) {
-            case GoProSettings.RESOLUTION:
+            case Settings.RESOLUTION:
                 available = specs.availableSettingsMap.keys();
                 break;
-            case GoProSettings.LENS:
-                available = specs.availableSettingsMap.get(settings.get(GoProSettings.RESOLUTION) as Number); // could be null
+            case Settings.LENS:
+                available = specs.availableSettingsMap.get(settings.get(Settings.RESOLUTION) as Number); // could be null
                 available = available !=null ? available.keys() : []b;
                 break;
-            case GoProSettings.FRAMERATE:
-                available = specs.availableSettingsMap.get(settings.get(GoProSettings.RESOLUTION) as Number); // could be null
-                available = available != null ? available.get(settings.get(GoProSettings.LENS) as Number) : []b; // could be null
+            case Settings.FRAMERATE:
+                available = specs.availableSettingsMap.get(settings.get(Settings.RESOLUTION) as Number); // could be null
+                available = available != null ? available.get(settings.get(Settings.LENS) as Number) : []b; // could be null
                 if (available == null) { available = []b; }
                 break;
-            case GoProSettings.LED:
+            case Settings.LED:
                 available = specs.availableLed;
                 break;
-            case GoProSettings.GPS:
+            case Settings.GPS:
                 available = specs.availableGps;
                 break;
-            case GoProSettings.FLICKER:
+            case Settings.FLICKER:
                 available = specs.availableFlicker;
                 break;
-            case GoProSettings.HYPERSMOOTH:
+            case Settings.HYPERSMOOTH:
                 available = specs.availableHypersmooth;
                 break;
-            case GoProSettings.BEEPS:
+            case Settings.BEEPS:
                 available = specs.availableBeeps;
                 break;
-            case GoProSettings.PHOTO_LENS:
+            case Settings.PHOTO_LENS:
                 available = specs.availablePhotoLens;
                 break;
-            case GoProSettings.PROTUNE:
+            case Settings.PROTUNE:
                 available = specs.availableProtune;
                 break;
-            case GoProSettings.WHITE_BL:
+            case Settings.WHITE_BL:
                 available = specs.availableWhiteBl;
                 break;
-            case GoProSettings.COLOR:
+            case Settings.COLOR:
                 available = specs.availableColor;
                 break;
-            case GoProSettings.SHARPNESS:
+            case Settings.SHARPNESS:
                 available = specs.availableSharpness;
                 break;
-            case GoProSettings.EV_COMP:
+            case Settings.EV_COMP:
                 available = specs.availableEvComp;
                 break;
-            case GoProSettings.ISO_MAX:
+            case Settings.ISO_MAX:
                 available = specs.availableIsoMax;
                 break;
-            case GoProSettings.ISO_MIN:
+            case Settings.ISO_MIN:
                 available = specs.availableIsoMin;
                 break;
             default:
@@ -432,12 +432,12 @@ using GattProfileManager as GPM;
         return available;
     }
 
-    function setSetting(id as GoProSettings.SettingId or Number, value as Number) as Void {
+    function setSetting(id as Settings.SettingId or Number, value as Number) as Void {
         var msg = specs.cameraId < GoProCamera.GP_MISSION1PRO ? [3]b : [5, 0xFF, 0]b;
 
         if (specs.cameraId < GoProCamera.GP_MAX) {
-            var idx = GoProDecoder.NEW_SETTINGS.indexOf(id);
-            if (idx != -1) { id = GoProDecoder.OLD_SETTINGS[idx]; }
+            var idx = Decoder.NEW_SETTINGS.indexOf(id);
+            if (idx != -1) { id = Decoder.OLD_SETTINGS[idx]; }
         }
 
         msg.addAll([id, 1, value]);
@@ -447,7 +447,7 @@ using GattProfileManager as GPM;
     function setStatus(id as Number, value as Number) as Void {
         statuses.put(id, value);
 
-        var notif = [GoProDecoder.NOTIF_STATUS, 0, id]b;
+        var notif = [Decoder.NOTIF_STATUS, 0, id]b;
         if (id == GoProCamera.SD_REMAINING or id == GoProCamera.ENCODING_DURATION) {
             var valueB = [0,0,0,0]b;
             valueB.encodeNumber(value, Lang.NUMBER_FORMAT_UINT32, {:endianness => Lang.ENDIAN_BIG});

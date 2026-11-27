@@ -1,39 +1,17 @@
 import Toybox.Lang;
+import Helper.TimerPool;
+import Helper.Sort;
 
-using GattProfileManager as GPM;
-using ErrorManager as EM;
 using Toybox.BluetoothLowEnergy as Ble;
+using GoPro.Communication.GattProfileManager as GPM;
+using GoPro.ErrorManager as EM;
 
-class GoProCamera extends GoProSettings {
+
+module GoPro {
+
+class Camera extends Settings {
 
     public static const modelIdTable = [0, 12, 13, 19, 21, 22, 24, 30, 32, 33, 34, 50, 51, 55, 57, 58, 60, 62, 64, 65, 66, 70, 69, 71, 74]b;
-
-    static const GP_UNKNOWN                 = 0;
-    static const GP_HERO4S                  = 1;
-    static const GP_HERO4B                  = 2;
-    static const GP_HERO5B                  = 3;
-    static const GP_HERO5S                  = 4;
-    static const GP_FUSION                  = 5;
-    static const GP_HERO6B                  = 6;
-    static const GP_HERO7B                  = 7;
-    static const GP_HERO7W                  = 8;
-    static const GP_HERO7S                  = 9;
-    static const GP_HERO2018                = 10;
-    static const GP_HERO8                   = 11;
-    static const GP_MAX                     = 12;
-    static const GP_HERO9                   = 13;
-    static const GP_HERO10                  = 14;
-    static const GP_HERO11                  = 15;
-    static const GP_HERO11M                 = 16;
-    static const GP_HERO12                  = 17;
-    static const GP_MAX2                    = 18;
-    static const GP_HERO13                  = 19;
-    static const GP_HERO2024                = 20;
-    static const GP_HEROLIT                 = 21;
-    static const GP_MISSION1PRO             = 22;
-    static const GP_MISSION1                = 23;
-    static const GP_MISSION1PROILS          = 24;
-
       
     public static const modelStringTable = [
         :UnknownGP,
@@ -65,63 +43,28 @@ class GoProCamera extends GoProSettings {
 
     typedef TAvailableSettings as Dictionary<Number, Array<Number>>;
 
-    public enum StatusId {
 
-        // OVERHEATING         = 6,
-        // BUSY                = 8,
-        ENCODING            = 10,
-        ENCODING_DURATION   = 13,
-        SD_REMAINING        = 35,
-        PHOTOS_TAKEN        = 38,
-        CAPTURE_MODE        = 43,   // deprecated for preset group
-        BATTERY             = 70,
-        // READY               = 82,
-        // COLD                = 85,
-        PRESET_GRP          = 96,
-    }
-
-    public enum CaptureMode {
-        MODE_VIDEO,
-        MODE_PHOTO,
-        MODE_MULTISHOT,
-    }
-
-    public enum PresetGroup {
-        PGRP_VIDEO      = 1000,
-        PGRP_PHOTO      = 1001,
-        PGRP_TIMELAPSE  = 1002,
-    }
-
-    public enum CommandId {
-        SHUTTER         = 0x01,
-        SWITCH_MODE     = 0x02, // deprecated for load preset group
-        SLEEP           = 0x05,
-        HILIGHT         = 0x18,
-        LOAD_PGRP       = 0x3E,
-    }
-
-
-    private     var delegate                as CameraDelegate;
-    private     var decoder                 as GoProDecoder;
+    private     var delegate                as Communication.CommDelegate;
+    private     var decoder                 as Communication.Decoder;
     private     var goproId                 as Number;
     protected   var statuses                as Dictionary<StatusId or Number, Number>;
     protected   var availableSettings       as TAvailableSettings;
     private     var availableRatios         as TAvailableSettings;
     private     var tmpAvailableSettings    as TAvailableSettings;
-    protected   var progressTimer           as TimerCallback?;
+    protected   var progressTimer           as TimerPool.Callback?;
     private     var description             as String;
 
 
-    public function initialize(delegate as CameraDelegate, goproId as Number) {
-        GoProSettings.initialize();
+    public function initialize(delegate as Communication.CommDelegate, goproId as Number) {
+        Settings.initialize();
         
-        self.delegate = delegate;
+        self.delegate               = delegate;
         self.goproId                = goproId;
-        self.decoder                = new GoProDecoder(goproId);
-        self.statuses               = {}    as Dictionary<StatusId or Number, Number>;
-        self.availableSettings      = {}    as TAvailableSettings;
-        self.availableRatios        = {}    as TAvailableSettings;
-        self.tmpAvailableSettings   = {}    as TAvailableSettings;
+        self.decoder                = new Communication.Decoder(goproId);
+        self.statuses               = {} as Dictionary<StatusId or Number, Number>;
+        self.availableSettings      = {} as TAvailableSettings;
+        self.availableRatios        = {} as TAvailableSettings;
+        self.tmpAvailableSettings   = {} as TAvailableSettings;
         self.description            = ". . .";
 
         statuses[ENCODING] = 0;
@@ -129,39 +72,38 @@ class GoProCamera extends GoProSettings {
 
     public function registerSettings() as Void {
         decoder.enableNotifications(delegate);
-        queryValues(GoProDecoder.REGISTER_STATUS, [PRESET_GRP, ENCODING, PHOTOS_TAKEN]b);
-        queryValues(GoProDecoder.REGISTER_SETTING, [GoProSettings.RESOLUTION,
-            GoProSettings.FRAMERATE, GoProSettings.LENS, GoProSettings.PHOTO_LENS]b);
+        queryValues(REGISTER_STATUS, [PRESET_GRP, ENCODING, PHOTOS_TAKEN]b);
+        queryValues(REGISTER_SETTING, [RESOLUTION, FRAMERATE, LENS, PHOTO_LENS]b);
         
         if (goproId == GP_MAX or goproId == GP_MAX2) {
-            queryValues(GoProDecoder.REGISTER_SETTING, [GoProSettings.CAM_MODE]b);
+            queryValues(REGISTER_SETTING, [CAM_MODE]b);
         }
     }
 
 
     public function sendCommand(command as CommandId) as Void {
         delegate.send(
-            GattRequestQueue.WRITE_CHARACTERISTIC,
+            Communication.GattRequestQueue.WRITE_CHARACTERISTIC,
             GPM.UUID_COMMAND_CHAR,
-            decoder.encodeCommand(command)
+            decoder.encodeCommand(command, self)
         );
     }
 
-    public function sendSetting(id as GoProSettings.SettingId, value as Number) as Void {
+    public function sendSetting(id as SettingId, value as Number) as Void {
         settings.put(id, value);
         delegate.send(
-            GattRequestQueue.WRITE_CHARACTERISTIC,
+            Communication.GattRequestQueue.WRITE_CHARACTERISTIC,
             GPM.UUID_SETTINGS_CHAR,
             decoder.encodeSettings(id, value)
         );
     }
 
-    public function toggleSetting(id as GoProSettings.SettingId) as Void {
+    public function toggleSetting(id as SettingId) as Void {
         // toggle between two available setting values
         // return sent setting value
 
         var currentSetting = getSetting(id);
-        if (id == GoProSettings.BEEPS) {
+        if (id == BEEPS) {
             sendSetting(id, currentSetting == 0 ? 100 : 0);
             return;
         }
@@ -187,26 +129,26 @@ class GoProCamera extends GoProSettings {
         sendSetting(id, available[index ^ 1]);
     }
 
-    public function sendPreset(preset as GoProPreset) as Void {
-        var keys = [FLICKER, RESOLUTION, LENS, FRAMERATE];
-        for (var i=0; i<keys.size(); i++) {
-            var value = preset.getSetting(keys[i]);
-            if (settings.get(keys[i]) != value and value != null) {
-                sendSetting(keys[i], value);
-            }
-        }  
-    }
+    // public function sendPreset(preset as GoProPreset) as Void {
+    //     var keys = [FLICKER, RESOLUTION, LENS, FRAMERATE];
+    //     for (var i=0; i<keys.size(); i++) {
+    //         var value = preset.getSetting(keys[i]);
+    //         if (settings.get(keys[i]) != value and value != null) {
+    //             sendSetting(keys[i], value);
+    //         }
+    //     }  
+    // }
 
-    public function queryValues(queryId as GoProDecoder.QueryId, values as ByteArray) as Void {
+    public function queryValues(queryId as QueryId, values as ByteArray) as Void {
         delegate.send(
-            GattRequestQueue.WRITE_CHARACTERISTIC,
+            Communication.GattRequestQueue.WRITE_CHARACTERISTIC,
             GPM.UUID_QUERY_CHAR,
             decoder.encodeQuery(queryId, values)
         );
     }
 
-    public function onReceiveSetting(id as Number or GoProSettings.SettingId, value as Number) as Void {
-        settings.put(id as GoProSettings.SettingId, value);
+    public function onReceiveSetting(id as Number or SettingId, value as Number) as Void {
+        settings.put(id as SettingId, value);
 
         if (id==RESOLUTION) {
             settings.put(RATIO, value);
@@ -230,21 +172,13 @@ class GoProCamera extends GoProSettings {
     }
 
     public function onReceiveStatus(id as Number or StatusId, value as Number) as Void {
-        var timer = getApp().timerController;
         if (id == ENCODING) {
+            if (progressTimer != null) { progressTimer.stop(); }
             if (value == 1) {
-                timer.stop(progressTimer);
                 statuses.put(ENCODING_DURATION, 0);
-                queryValues(GoProDecoder.GET_STATUS, [ENCODING_DURATION]b);
-                progressTimer = timer.start(method(:incrementEncodingDuration), 5, true);
-            } else {
-                timer.stop(progressTimer);
+                queryValues(GET_STATUS, [ENCODING_DURATION]b);
+                progressTimer = delegate.getTimer().start(method(:incrementEncodingDuration), 5, true);
             }
-        }
-        else if (id == PRESET_GRP and value == PGRP_PHOTO \
-            and availableSettings.get(PRESET_GRP) == null)
-        {
-            queryValues(GoProDecoder.REGISTER_AVAILABLE, [GoProSettings.PHOTO_LENS]b);
         }
 
         statuses.put(id, value);
@@ -263,7 +197,7 @@ class GoProCamera extends GoProSettings {
         return statuses.get(id);
     }
 
-    public function getAvailableSettings(id as GoProSettings.SettingId) as Array<Number> {
+    public function getAvailableSettings(id as SettingId) as Array<Number> {
         var result = availableSettings.get(id);
         return result == null ? [] as Array<Number> : result;
     }
@@ -278,7 +212,7 @@ class GoProCamera extends GoProSettings {
                     availableRatios = {} as TAvailableSettings;
                     
                     var comp = new ResolutionComparator();
-                    Helper.customSort(tmpValues as Array, comp);
+                    Sort.compatSort(tmpValues as Array, comp);
                     var currentRes = -1;
                     var currentMap = [];
                     var availableResolutions = [];
@@ -345,7 +279,7 @@ class GoProCamera extends GoProSettings {
 
     public function updateDescription() as Void {
         if (statuses.get(PRESET_GRP) == PGRP_VIDEO) {
-            description = GoProSettings.getDescription();
+            description = Settings.getDescription();
         } else {
             description = getLabel(PHOTO_LENS, settings[PHOTO_LENS]) as String;
         }
@@ -356,11 +290,13 @@ class GoProCamera extends GoProSettings {
     }
 
     public function stopProgressTimer() as Void {
-        getApp().timerController.stop(progressTimer);
-        progressTimer = null;
+        if (progressTimer != null) {
+            progressTimer.stop();
+            progressTimer = null;
+        }
     }
 
-    public function getDecoder() as GoProDecoder {
+    public function getDecoder() as Communication.Decoder {
         return decoder;
     }
 
@@ -368,3 +304,5 @@ class GoProCamera extends GoProSettings {
         delegate.disconnect();
     }
 }
+
+} // end of module GoPro

@@ -2,38 +2,13 @@ import Toybox.Lang;
 import Toybox.System;
 import Toybox.WatchUi;
 
-using ErrorManager as EM;
+using GoPro.ErrorManager as EM;
 
 
-class GoProSettings {
+module GoPro
+{
 
-    public enum SettingId {
-        RESOLUTION  = 2,
-        FRAMERATE   = 3,
-        FOV         = 4,    // deprecated for lens
-        ISO_MAX     = 13,
-        PHOTO_RES   = 17,   // deprecated for photo lens
-        FORMAT      = 57,   // deprecated for anti-flicker
-        EIS         = 78,   // deprecated for hypersmooth
-        GPS         = 83,
-        BEEPS_OLD   = 87,   // deprecated for beeps (< max2)
-        LED         = 91,
-        ISO_MIN     = 102,
-        PROTUNE     = 114,
-        WHITE_BL    = 115,
-        COLOR       = 116,
-        SHARPNESS   = 117,
-        EV_COMP     = 118,
-        LENS        = 121,
-        PHOTO_LENS  = 122,
-        FLICKER     = 134,
-        HYPERSMOOTH = 135,
-        LENS_MODE   = 142,  // deprecated for camera mode
-        CAM_MODE    = 194,
-        BEEPS       = 216,
-
-        RATIO = -1
-    }
+class Settings {
 
     public static const RESOLUTION_MAP = {
         1   => 4000 << 16 +   16 + 9  << 8,
@@ -99,7 +74,7 @@ class GoProSettings {
         20 => 800,
     } as Dictionary<Number, Number>;
 
-    public static const FRAMERATE_LABEL = WatchUi.loadResource(Rez.Strings._FPS) as String;
+    public static const FRAMERATE_LABEL = WatchUi.loadResource(Rez.Strings.FPS) as String;
 
     public static const ISO_MAP = {
         9 => Rez.Strings.Auto,
@@ -113,7 +88,6 @@ class GoProSettings {
         7 => 200,
         8 => 100,
     } as Dictionary<Number, Number or ResourceId>;
-
 
     public enum LedId {
         LED_OFF         = 0,
@@ -220,6 +194,25 @@ class GoProSettings {
         LINEAR_FULL     = 102,
     }
 
+    public static const LENS_LABELS = {
+        WIDE            => Rez.Strings.Wide,
+        MEDIUM          => Rez.Strings.Medium,
+        NARROW          => Rez.Strings.Narrow,
+        SUPERVIEW       => Rez.Strings.SuperView,
+        LINEAR          => Rez.Strings.Linear,
+        DUAL360         => Rez.Strings.Dual360,
+        NARROWMAX       => Rez.Strings.Narrow,
+        MAXSUPERVIEW    => Rez.Strings.MaxSuperView,
+        LINEARLEVEL     => Rez.Strings.LinearLevel,
+        HYPERVIEW       => Rez.Strings.HyperView,
+        LINEARLOCK      => Rez.Strings.LinearLock,
+        MAXHYPERVIEW    => Rez.Strings.MaxHyperView,
+        ULTRASUPERVIEW  => Rez.Strings.UltraSuperView,
+        ULTRAWIDE       => Rez.Strings.UltraWide,
+        ULTRALINEAR     => Rez.Strings.UltraLinear,
+        ULTRAHYPERVIEW  => Rez.Strings.UltraHyperView,
+    } as Dictionary<LensId or Number, ResourceId>;
+
     public static const PHOTO_LENS_MAP = {
         WIDE_12MP       => 12   + WIDE          << 8,
         WIDE_7MP        => 7    + WIDE          << 8,
@@ -244,25 +237,6 @@ class GoProSettings {
         WIDE_FULL       => 0    + WIDE          << 8,
         LINEAR_FULL     => 0    + LINEAR        << 8,
     };
-
-    public static const LENS_LABELS = {
-        WIDE            => Rez.Strings._WIDE,
-        MEDIUM          => Rez.Strings._MEDIUM,
-        NARROW          => Rez.Strings._NARROW,
-        SUPERVIEW       => Rez.Strings._SUPERVIEW,
-        LINEAR          => Rez.Strings._LINEAR,
-        DUAL360         => Rez.Strings._DUAL360,
-        NARROWMAX       => Rez.Strings._NARROW,
-        MAXSUPERVIEW    => Rez.Strings._MAXSUPERVIEW,
-        LINEARLEVEL     => Rez.Strings._LINEARLEVEL,
-        HYPERVIEW       => Rez.Strings._HYPERVIEW,
-        LINEARLOCK      => Rez.Strings._LINEARLOCK,
-        MAXHYPERVIEW    => Rez.Strings._MAXHYPERVIEW,
-        ULTRASUPERVIEW  => Rez.Strings._ULTRASUPERVIEW,
-        ULTRAWIDE       => Rez.Strings._ULTRAWIDE,
-        ULTRALINEAR     => Rez.Strings._ULTRALINEAR,
-        ULTRAHYPERVIEW  => Rez.Strings._ULTRAHYPERVIEW,
-    } as Dictionary<LensId or Number, ResourceId>;
 
     public enum FlickerId {
         NTSC,
@@ -312,7 +286,7 @@ class GoProSettings {
         var ret = false;
         var value = settings.get(id);
         if (value == null) {}
-        
+
         // off-values are 0, 4 and 100 while on-values are 1, 2, 3 and 5
         else if (id == LED)         { ret = value & 3 != 0; }
         else if (id == FLICKER)     { ret = value & 1 != 0; }
@@ -323,13 +297,9 @@ class GoProSettings {
         return ret;
     }
 
-    public static function getLabel(id as GoProSettings.SettingId, setting as Number?) as String or ResourceId {
+    public static function getLabel(id as SettingId, setting as Number?) as String or ResourceId {
         var label = "";
-
-        if (setting == null) {
-            setting = getApp().gopro.getSetting(id);
-            if (setting == null) { return label; }
-        }
+        if (setting == null) { setting = 255; }
 
         if (id <= RESOLUTION)   {
             var tuple = RESOLUTION_MAP.get(setting);
@@ -341,7 +311,7 @@ class GoProSettings {
                     if (res < 2000) {
                         return res + "p";
                     } else {
-                        return res%1000==0 ? res/1000+"K" : (res/1000.0).format("%.1f")+"K"; 
+                        return res%1000==0 ? res/1000+"K" : (res/1000.0).format("%.1f")+"K";
                     }
                 }
                 // Ratio label
@@ -396,7 +366,7 @@ class GoProSettings {
             );
             return label;
         }
-        
+
         if (label == null) { label = ""; }
         if (label.equals("")) {
             EM.raise(
@@ -405,8 +375,14 @@ class GoProSettings {
                 :WarningErr
             );
         }
-        
+
         return label;
+    }
+
+    public function getSettingString(id as SettingId) as String or ResourceId {
+        var setting = settings[id];
+        if (setting == null) { return ""; }
+        return getLabel(id, setting);
     }
 
     public function getDescription() as String {
@@ -430,8 +406,8 @@ class GoProSettings {
 
 class ResolutionComparator {
     public function wrappedCompare(a as Number, b as Number, compRes as Boolean) as Number {
-        var tupleA = GoProSettings.RESOLUTION_MAP.get(a);
-        var tupleB = GoProSettings.RESOLUTION_MAP.get(b);
+        var tupleA = Settings.RESOLUTION_MAP.get(a);
+        var tupleB = Settings.RESOLUTION_MAP.get(b);
 
         if (tupleA == null) { tupleA = 0; }
         if (tupleB == null) { tupleB = 0; }
@@ -462,12 +438,12 @@ class RatioComparator extends ResolutionComparator {
 
 class PhotoLensComparator {
     public function compare(lensA as Object?, lensB as Object?) as Number {
-        var a = GoProSettings.PHOTO_LENS_MAP.get(lensA as Number) as Number?;
-        var b = GoProSettings.PHOTO_LENS_MAP.get(lensB as Number) as Number?;
+        var a = Settings.PHOTO_LENS_MAP.get(lensA as Number) as Number?;
+        var b = Settings.PHOTO_LENS_MAP.get(lensB as Number) as Number?;
 
         if (a == null) { a = 0; }
         if (b == null) { b = 0; }
-        
+
         return (b-1) & 0xFF << 8 - (b >> 8) - (a-1) & 0xFF << 8 + (a >> 8);
     }
 }
@@ -492,3 +468,5 @@ class MapComparator {
         return order * (a - b);
     }
 }
+
+} // end of module GoPro

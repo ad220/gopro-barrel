@@ -3,7 +3,11 @@ import Toybox.Lang;
 
 using Toybox.BluetoothLowEnergy as Ble;
 
-(:ble :release)
+module GoPro {
+
+module Communication {
+
+(:bluetooth :release_off)
 class BleApiCallbacks extends Ble.BleDelegate {
 
     private var delegate as BluetoothDelegate;
@@ -46,3 +50,7 @@ class BleApiCallbacks extends Ble.BleDelegate {
         delegate.onDescriptorWrite(descriptor, status);
     }
 }
+
+} // end of module Communication
+
+} // end of module GoPro
