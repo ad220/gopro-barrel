@@ -2,9 +2,13 @@ import Toybox.System;
 import Toybox.Lang;
 
 using Toybox.BluetoothLowEnergy as Ble;
-using BleApiWrapper as BleAPI;
+using GoPro.Communication.BleApiWrapper as BleAPI;
 
-(:ble :debug)
+module GoPro {
+
+module Communication {
+
+(:bluetooth :debug)
 class BleApiCallbacks extends Ble.BleDelegate {
 
     var delegate as BluetoothDelegate;
@@ -15,3 +19,7 @@ class BleApiCallbacks extends Ble.BleDelegate {
         self.delegate = delegate;
     }
 }
+
+} // end of module Communication
+
+} // end of module GoPro

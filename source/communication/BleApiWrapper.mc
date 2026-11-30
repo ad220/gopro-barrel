@@ -6,7 +6,7 @@ module GoPro {
 
 module Communication {
 
-(:bluetooth :release_off)
+(:bluetooth :release)
 module BleApiWrapper {
 
     typedef GattProfile as {

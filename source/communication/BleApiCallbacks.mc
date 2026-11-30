@@ -7,7 +7,7 @@ module GoPro {
 
 module Communication {
 
-(:bluetooth :release_off)
+(:bluetooth :release)
 class BleApiCallbacks extends Ble.BleDelegate {
 
     private var delegate as BluetoothDelegate;

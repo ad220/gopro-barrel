@@ -1,13 +1,13 @@
 import Toybox.Lang;
 
 using Toybox.BluetoothLowEnergy as Ble;
-using GoPro.Bluetooth.BleApiWrapper as BleAPI;
+using GoPro.Communication.BleApiWrapper as BleAPI;
+using Helper.TimerPool as TimerPool;
 
 
 module GoPro {
 
-(:bluetooth)
-module Bluetooth {
+module Communication {
 
 (:bluetooth :debug)
 module BleApiWrapper {
@@ -26,18 +26,19 @@ module BleApiWrapper {
 
     (:initialized) var delegate     as Ble.BleDelegate or BluetoothDelegate;
     (:initialized) var device       as FakeGoProDevice;
+    (:initialized) var timer        as TimerPool.Controller;
 
     var registeredProfiles          as Array<GattProfile>       = [];
     var scanState                   as Ble.ScanState            = Ble.SCAN_STATE_OFF;
     var pairedDevices               as Array<Ble.Device>        = [];
-    var scanTimer                   as TimerCallback?           = null;
+    var scanTimer                   as TimerPool.Callback?      = null;
 
     // Test options
     var failPairing                 as Boolean                  = false;
     var nullPairing                 as Boolean                  = false;
     var connectionStatus            as Ble.ConnectionState      = Ble.CONNECTION_STATE_CONNECTED;
     var hasGoProService             as Boolean                  = true;
-    var scannedDevices              as Array<MockScanResult>    = [new MockScanResult(0, null, GoProCamera.GP_HERO11M)];
+    var scannedDevices              as Array<MockScanResult>    = [new MockScanResult(0, null, GP_HERO11M)];
 
 
     function registerProfile(profile as GattProfile) as Void {
@@ -63,7 +64,7 @@ module BleApiWrapper {
                 scanTimer = null;
             }
         } else if (state == Ble.SCAN_STATE_SCANNING and scanState!=state) {
-            scanTimer = getApp().timerController.start(new Lang.Method(self, :updateScan), 10, true);
+            scanTimer = timer.start(new Lang.Method(self, :updateScan), 2000, true);
         }
 
         self.scanState = state;
@@ -118,7 +119,7 @@ module BleApiWrapper {
 
         function getRawData() as ByteArray {
             var data = new [20]b;
-            data[13] = GoProCamera.modelIdTable[goproId];
+            data[13] = Camera.modelIdTable[goproId];
             return data;
         }
 
@@ -345,6 +346,6 @@ module BleApiWrapper {
 
 }
 
-} // end of module Bluetooth
+} // end of module Communication
 
 } // end of module GoPro

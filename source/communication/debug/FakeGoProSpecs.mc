@@ -1,5 +1,9 @@
 import Toybox.Lang;
 
+module GoPro {
+
+module Communication {
+
 (:debug)
 module FakeGoProSpecs {
 
@@ -30,7 +34,7 @@ module FakeGoProSpecs {
     function getSpecsMax2()     as ISpecs { return new SpecsMax2(); }
 
     class SpecsH11Mini {
-        const cameraId = GoProCamera.GP_HERO11M;
+        const cameraId = GP_HERO11M as Number;
 
         const availableSettingsMap = {
             26  => {
@@ -85,7 +89,7 @@ module FakeGoProSpecs {
                 Settings.LINEARLEVEL => [0,13]b,
             },
             // 36  => {
-            //     Settings.WIDE        => [8,9]b,
+            //    Settings. WIDE        => [8,9]b,
             // },
             // 37  => {
             //     Settings.WIDE        => [8,9]b,
@@ -135,17 +139,17 @@ module FakeGoProSpecs {
     // shortcut: video settings map is borrowed from H11M, MAX only resolutions / lens
     // combos are not modelled, add them if a test needs MAX specific res / lens behavior
     class SpecsMax extends SpecsH11Mini {
-        const cameraId = GoProCamera.GP_MAX;
+        const cameraId = GP_MAX as Number;
         function initialize() { SpecsH11Mini.initialize(); }
     }
 
     class SpecsMax2 extends SpecsMax {
-        const cameraId = GoProCamera.GP_MAX2;
+        const cameraId = GP_MAX2 as Number;
         function initialize() { SpecsMax.initialize(); }
     }
 
     class SpecsMission1Pro {
-        const cameraId = GoProCamera.GP_MISSION1PRO;
+        const cameraId = GP_MISSION1PRO as Number;
 
         const availableSettingsMap = {
             40  => {
@@ -224,7 +228,7 @@ module FakeGoProSpecs {
     }
 
     class SpecsH5Session {
-        const cameraId = GoProCamera.GP_HERO5S;
+        const cameraId = GP_HERO5S as Number;
 
         const availableSettingsMap = {
             1   => {
@@ -299,7 +303,7 @@ module FakeGoProSpecs {
     }
 
     class SpecsUnknown {
-        const cameraId = GoProCamera.GP_UNKNOWN;
+        const cameraId = GP_UNKNOWN;
 
         const availableSettingsMap    = {
             42  => {
@@ -309,9 +313,9 @@ module FakeGoProSpecs {
                 223     => [2]b,
             },
             69  => {
-                72                        => [70,71]b,
-                Settings.LINEAR      => [3,6,7]b,
-                99                        => [12,46]b,
+                72                  => [70,71]b,
+                Settings.LINEAR     => [3,6,7]b,
+                99                  => [12,46]b,
             },
             27  => {
                 50      => [28,230]b,
@@ -334,7 +338,7 @@ module FakeGoProSpecs {
     }
 
     class SpecsEmpty {
-        const cameraId                = GoProCamera.GP_UNKNOWN;
+        const cameraId                = GP_UNKNOWN;
         const availableSettingsMap    = {} as SpecsMap;
         const availableFlicker        = []b;
         const availableHypersmooth    = []b;
@@ -343,3 +347,7 @@ module FakeGoProSpecs {
         const availablePhotoLens      = []b;
     }
 }
+
+} // end of module Communication
+
+} // end of module GoPro
