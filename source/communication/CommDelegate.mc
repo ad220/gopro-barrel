@@ -69,12 +69,12 @@ class CommDelegate {
             );
         }
 
+        cam.getDecoder().enableNotifications(self);
         goproDlgt.onConnect(cam);
 
         // TODO(grc)
         // var pushView = app.viewController.method(app.fromGlance ? :switchTo : :push);
         // pushView.invoke(new RemoteView(), new RemoteDelegate(), WatchUi.SLIDE_LEFT);
-        
         // app.gopro.registerSettings();
     }
 
@@ -126,9 +126,9 @@ class CommDelegate {
 
     (:inline)
     protected function onMessage(charId as GPM.GoProUuid, msg as ByteArray) as Void {
-        // var cam = gopro.get();
-        // if (cam == null) { EM.raise(EM.ERR_NULL, 3, :CriticalErr); return; }
-        // cam.getDecoder().decodeMessage(charId, msg, cam);
+        var cam = gopro.get();
+        if (cam == null) { EM.raise(EM.ERR_NULL, 3, :CriticalErr); return; }
+        cam.getDecoder().decodeMessage(charId, msg, cam);
     }
 
     public function getTimer() as TimerPool.Controller {

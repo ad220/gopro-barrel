@@ -13,18 +13,18 @@ module Communication {
 class FakeGoProDevice {
 
     typedef FakeSettings as Dictionary<Number or SettingId, Number or Number>;
-    typedef FakeGoProStatuses as Dictionary<Number or StatusId, Number>;
+    typedef FakeStatuses as Dictionary<Number or StatusId, Number>;
 
     var settings as FakeSettings;
-    var statuses as FakeGoProStatuses;
+    var statuses as FakeStatuses;
     var specs as FakeGoProSpecs.ISpecs;
 
     var notifSettings as ByteArray;
     var notifStatuses as ByteArray;
     var notifAvailable as ByteArray;
 
-    var gpControlService as BleAPI.MockService;
-    var gpQueryResponseChar as BleAPI.MockCharacteristic;
+    var gpControlService as BleAPI.MockService?;
+    var gpQueryResponseChar as BleAPI.MockCharacteristic?;
 
     var autoSleepTimer as Helper.TimerPool.Callback?;
     var hilightCount as Number = 0;
@@ -35,7 +35,7 @@ class FakeGoProDevice {
 
     public function initialize(
             settings as FakeSettings,
-            statuses as FakeGoProStatuses,
+            statuses as FakeStatuses,
             specs as FakeGoProSpecs.ISpecs
         ) {
         self.settings = settings;
@@ -49,12 +49,19 @@ class FakeGoProDevice {
         self.processingRequests = false;
 
         resetSleepTimer();
+    }
+
+    // GATT profiles are registered by BluetoothDelegate.initialize, which may run
+    // after this device is created, so services cannot be built in initialize.
+    private function ensureServices() as Void {
+        if (gpControlService != null) { return; }
 
         var device = new BleAPI.MockDevice();
-        gpControlService = new BleAPI.MockService(Ble.stringToUuid(GPM.GOPRO_CONTROL_SERVICE), device);
+        var service = new BleAPI.MockService(Ble.stringToUuid(GPM.GOPRO_CONTROL_SERVICE), device);
+        gpControlService = service;
         gpQueryResponseChar = new BleAPI.MockCharacteristic(
             GPM.getUuid(GPM.UUID_QUERY_RESPONSE_CHAR),
-            gpControlService
+            service
         );
     }
 
@@ -66,9 +73,11 @@ class FakeGoProDevice {
     }
 
     public function sleep() as Void {
-        gpControlService.device.connected = false;
+        ensureServices();
+        var service = gpControlService as BleAPI.MockService;
+        service.device.connected = false;
         BleAPI.delegate.onConnectedStateChanged(
-            gpControlService.device as Ble.Device,
+            service.device as Ble.Device,
             Ble.CONNECTION_STATE_DISCONNECTED
         );
         if (autoSleepTimer != null) {
@@ -82,6 +91,7 @@ class FakeGoProDevice {
     }
 
     public function processRequests() as Void {
+        ensureServices();
         processingRequests = true;
         while (requests.size() > 0) {
             processMsg(requests[0]);
@@ -285,10 +295,11 @@ class FakeGoProDevice {
     }
 
     private function responseSplitter(uuid as GPM.GoProUuid, response as ByteArray) as Void {
+        ensureServices();
         var length = response.size();
 
         uuid = GPM.getUuid(uuid);
-        var characteristic = new BleAPI.MockCharacteristic(uuid, gpControlService) as Ble.Characteristic;
+        var characteristic = new BleAPI.MockCharacteristic(uuid, gpControlService as BleAPI.MockService) as Ble.Characteristic;
 
         if (length<20) {
             BleAPI.delegate.onCharacteristicChanged(characteristic, [length]b.addAll(response));

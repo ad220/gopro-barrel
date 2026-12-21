@@ -1,3 +1,3 @@
-base.sourcePath = $(base.sourcePath); source
+base.sourcePath = $(base.sourcePath); source; tests
 base.resourcePath = $(base.resourcePath); resources/lang/en
 base.lang.fre = $(base.lang.fre); resources/lang/fre

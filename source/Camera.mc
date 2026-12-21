@@ -70,17 +70,6 @@ class Camera extends Settings {
         statuses[ENCODING] = 0;
     }
 
-    public function registerSettings() as Void {
-        decoder.enableNotifications(delegate);
-        queryValues(REGISTER_STATUS, [PRESET_GRP, ENCODING, PHOTOS_TAKEN]b);
-        queryValues(REGISTER_SETTING, [RESOLUTION, FRAMERATE, LENS, PHOTO_LENS]b);
-        
-        if (goproId == GP_MAX or goproId == GP_MAX2) {
-            queryValues(REGISTER_SETTING, [CAM_MODE]b);
-        }
-    }
-
-
     public function sendCommand(command as CommandId) as Void {
         delegate.send(
             Communication.GattRequestQueue.WRITE_CHARACTERISTIC,
@@ -118,6 +107,7 @@ class Camera extends Settings {
 
         var index = available.indexOf(currentSetting);
         if (index == -1) {
+            // TODO(grc): default to available[0] ??
             EM.raise(
                 EM.ERR_CAM | EM.SUB_CAM_AVAIL | 0x00 << 16,
                 currentSetting << 8 + id,
@@ -129,15 +119,15 @@ class Camera extends Settings {
         sendSetting(id, available[index ^ 1]);
     }
 
-    // public function sendPreset(preset as GoProPreset) as Void {
-    //     var keys = [FLICKER, RESOLUTION, LENS, FRAMERATE];
-    //     for (var i=0; i<keys.size(); i++) {
-    //         var value = preset.getSetting(keys[i]);
-    //         if (settings.get(keys[i]) != value and value != null) {
-    //             sendSetting(keys[i], value);
-    //         }
-    //     }  
-    // }
+    public function sendPreset(preset as Settings) as Void {
+        var keys = [FLICKER, RESOLUTION, LENS, FRAMERATE];
+        for (var i=0; i<keys.size(); i++) {
+            var value = preset.getSetting(keys[i]);
+            if (settings.get(keys[i]) != value and value != null) {
+                sendSetting(keys[i], value);
+            }
+        }  
+    }
 
     public function queryValues(queryId as QueryId, values as ByteArray) as Void {
         delegate.send(

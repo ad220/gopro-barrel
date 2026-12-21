@@ -303,7 +303,7 @@ module FakeGoProSpecs {
     }
 
     class SpecsUnknown {
-        const cameraId = GP_UNKNOWN;
+        const cameraId = GP_UNKNOWN as Number;
 
         const availableSettingsMap    = {
             42  => {
@@ -338,7 +338,7 @@ module FakeGoProSpecs {
     }
 
     class SpecsEmpty {
-        const cameraId                = GP_UNKNOWN;
+        const cameraId                = GP_UNKNOWN as Number;
         const availableSettingsMap    = {} as SpecsMap;
         const availableFlicker        = []b;
         const availableHypersmooth    = []b;

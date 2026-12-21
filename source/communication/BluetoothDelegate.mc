@@ -23,6 +23,16 @@ class BluetoothDelegate extends CommDelegate {
         CommDelegate.initialize(timerCtrl);
 
         BleAPI.setDelegate(new BleApiCallbacks(self));
+
+        // TODO(grc)
+        GattProfileManager.registerProfile(
+            GattProfileManager.UUID_COMMAND_CHAR, 
+            GattProfileManager.UUID_CONTROL_MAX
+        );
+        GattProfileManager.registerProfile(
+            GattProfileManager.UUID_NETWORK_CHAR,
+            GattProfileManager.UUID_MANAGE_MAX
+        );
     }
 
 
@@ -145,8 +155,11 @@ class BluetoothDelegate extends CommDelegate {
 
     public function keepAlive() as Void {
         // send keep alive packet which takes the form of setting LED to 0x42 (gets rejected by camera)
-        // var data = gopro.get().getDecoder().encodeSettings(LED, 0x42);
-        // send(GattRequestQueue.WRITE_CHARACTERISTIC, GattProfileManager.UUID_SETTINGS_CHAR, data);
+        var cam = gopro.get();
+        if (cam == null) { EM.raise(EM.ERR_NULL, 4, :CriticalErr); return; }
+
+        var data = cam.getDecoder().encodeSettings(LED, 0x42);
+        send(GattRequestQueue.WRITE_CHARACTERISTIC, GattProfileManager.UUID_SETTINGS_CHAR, data);
     }
 
     public function disconnect() as Void {
